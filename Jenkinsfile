@@ -80,7 +80,7 @@ pipeline {
                         --name backend-app \
                         --network ${NETWORK_NAME} \
                         -p 8085:8080 \
-                        -e SPRING_DATASOURCE_URL="jdbc:mysql://mysql:3306/gestion_projets_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true" \
+                        -e SPRING_DATASOURCE_URL=""jdbc:mysql://mysql:3306/gestion_projets_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true"" \
                         -e SPRING_DATASOURCE_USERNAME=root \
                         -e SPRING_DATASOURCE_PASSWORD=root \
                         ${FULL_IMAGE}
