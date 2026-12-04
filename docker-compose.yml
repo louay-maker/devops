@@ -1,0 +1,67 @@
+services:
+  db:
+    image: mysql:8.0
+    platform: linux/amd64
+    container_name: mysql-db
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+          set -e
+          if [ ! -d "/var/lib/mysql/mysql" ]; then
+            /usr/sbin/mysqld --initialize-insecure --user=mysql --datadir=/var/lib/mysql
+          fi
+          exec /usr/sbin/mysqld --user=mysql --datadir=/var/lib/mysql --bind-address=0.0.0.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: devops_db
+      MYSQL_USER: devops
+      MYSQL_PASSWORD: devops123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+
+  backend:
+    build:
+      context: ./backend
+    image: louay181003/devops-app-gestion-projets-backend:latest
+    container_name: spring-backend
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:mysql://db:3306/devops_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true"
+      SPRING_DATASOURCE_USERNAME: "root"
+      SPRING_DATASOURCE_PASSWORD: ""
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  frontend:
+    build:
+      context: ./frontend
+    image: louay181003/devops-app-gestion-projets-frontend:latest
+    container_name: web-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
